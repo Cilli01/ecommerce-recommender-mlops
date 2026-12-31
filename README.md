@@ -1,10 +1,18 @@
-# ecommerce-recommender-mlops
+# E-commerce | Estimativa de transações por visitante
 
-> 🚀 **Deploy em nuvem (VPS):** o MLflow Server com o Model Registry populado está publicado em **[http://82.29.57.75:5000](http://82.29.57.75:5000)** — acesse para conferir os experimentos, métricas e os 5 modelos em Production.
->
-> ⚠️ Acesso público mantido apenas até a conclusão da avaliação pelos professores da pós-graduação; depois desse período a exposição à internet será encerrada.
+**Quanto as visualizações e as adições ao carrinho ajudam a estimar o número de transações de cada visitante?** Este projeto acadêmico compara cinco modelos de regressão usando o conjunto RetailRocket, com cerca de 2,75 milhões de eventos antes da filtragem.
 
-[Video Star](https://youtu.be/zhFcVT0Ukbw)
+| Resultado na validação | Modelo | Valor |
+| --- | --- | ---: |
+| Menor erro absoluto médio (MAE) | Random Forest | 0,1004 |
+| Menor raiz do erro quadrático médio (RMSE) | KNN | 0,5891 |
+| Maior R² | KNN | 0,8546 |
+
+O Random Forest teve o menor erro médio em número de transações. Quando erros grandes recebem peso maior, o KNN se destaca. A rede neural em PyTorch foi o modelo principal do desafio acadêmico.
+
+**Limite da análise** — Os eventos são agregados por visitante no período observado. Prever compras futuras exigiria separar as janelas de observação e previsão no tempo. A recomendação de itens individuais permanece como possível extensão.
+
+[Vídeo de demonstração](https://youtu.be/zhFcVT0Ukbw) · [Model card](docs/model_card.md) · [Engenharia de atributos](src/feature_eng.py)
 
 <p align="left">
   <img src="https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white" alt="Python">
@@ -18,7 +26,7 @@
 
 ## 📌 Visão Geral
 
-Pipeline MLOps end-to-end para recomendação de produtos em e-commerce. Integra **DVC** para versionamento de dados, **MLflow** para tracking de experimentos e Model Registry, e **PyTorch** para o modelo principal (MLP). O pipeline treina e compara 5 modelos (1 MLP + 4 baselines Scikit-Learn) avaliados em 4 métricas.
+O pipeline usa **DVC** para versionar os dados e **MLflow** para registrar experimentos e modelos. Compara uma rede neural em **PyTorch** com quatro modelos de referência do **scikit-learn** usando MSE, RMSE, MAE e R².
 
 ## 🛠 Tech Stack
 
@@ -81,7 +89,7 @@ ecommerce-recommender-mlops/
 ### 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/rafaelricardo-rj/ecommerce-recommender-mlops.git
+git clone https://github.com/Cilli01/ecommerce-recommender-mlops.git
 cd ecommerce-recommender-mlops
 git checkout daniel
 ```
@@ -112,14 +120,14 @@ Os dados (~1 GB) e modelos treinados são versionados com **DVC** e armazenados 
 ```bash
 # Configurar credenciais de leitura (token read-only)
 uv run dvc remote modify storage --local auth basic
-uv run dvc remote modify storage --local user danielbispo3015
-uv run dvc remote modify storage --local password 7854e6af9d7b3cff41b29f5aa897e369b5c00d0d
+uv run dvc remote modify storage --local user "$DAGSHUB_USER"
+uv run dvc remote modify storage --local password "$DAGSHUB_TOKEN"
 
 # Baixar dados e modelos
 uv run dvc pull
 ```
 
-> **Nota:** O token acima é **somente leitura** (read-only). As credenciais são armazenadas em `.dvc/config.local`, que **não é versionado** pelo Git.
+> Defina `DAGSHUB_USER` e `DAGSHUB_TOKEN` no ambiente local antes de executar os comandos. Use um token pessoal com acesso de leitura. Não inclua segredos no repositório.
 
 ### 6. Executar o pipeline completo
 
@@ -227,13 +235,7 @@ Esse comando encerra os containers criados pelo Docker Compose. O volume usado p
 
 ## ☁️ Deploy em Nuvem (VPS)
 
-O MLflow Server está publicado em uma VPS própria (Hostinger) usando a mesma imagem Docker deste projeto:
-
-```text
-http://82.29.57.75:5000
-```
-
-> Acesso público mantido apenas até a conclusão da avaliação pelos professores da pós-graduação.
+Na avaliação acadêmica, o MLflow foi hospedado temporariamente em uma VPS usando a mesma imagem Docker do projeto. Para reproduzir o experimento, use a execução local descrita acima.
 
 **Como funciona:**
 
