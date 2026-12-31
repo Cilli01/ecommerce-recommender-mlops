@@ -8,7 +8,7 @@
 | Menor raiz do erro quadrático médio (RMSE) | KNN | 0,5891 |
 | Maior R² | KNN | 0,8546 |
 
-O Random Forest teve o menor erro médio em número de transações. Quando erros grandes recebem peso maior, o KNN se destaca. A rede neural em PyTorch foi o modelo principal do desafio acadêmico.
+O Random Forest reduziu o erro absoluto médio em **50,2%** em relação ao modelo de referência (de 0,2017 para 0,1004). Quando erros grandes recebem peso maior, o KNN se destaca. A rede neural em PyTorch foi o modelo principal do desafio acadêmico.
 
 **Limite da análise** — Os eventos são agregados por visitante no período observado. Prever compras futuras exigiria separar as janelas de observação e previsão no tempo. A recomendação de itens individuais permanece como possível extensão.
 
@@ -23,6 +23,22 @@ O Random Forest teve o menor erro médio em número de transações. Quando erro
   <img src="https://img.shields.io/badge/Maintained%3F-yes-green.svg" alt="Maintained">
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License MIT">
 </p>
+
+## Do evento à estimativa
+
+```mermaid
+flowchart LR
+    A["RetailRocket<br/>2,75 milhões de eventos"] --> B["Visitantes com<br/>3 ou mais interações"]
+    B --> C["Visualizações e<br/>adições ao carrinho"]
+    B --> D["Alvo<br/>Transações por visitante"]
+    C --> E["Treino e validação<br/>de 5 modelos"]
+    D --> E
+    E --> F["Comparação<br/>MAE, RMSE e R²"]
+    classDef input fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+    classDef result fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class A,B input
+    class E,F result
+```
 
 ## 📌 Visão Geral
 
